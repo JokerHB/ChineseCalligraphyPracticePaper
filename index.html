@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>习字笺 · 硬笔书法练习纸</title>
+<style>
+*{box-sizing:border-box}
+:root{--green:#17675a;--ink:#243632;--dim:#677671;--line:#dfe5e2;--mint:#eef8f4}
+body{margin:0;font:14px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:white}
+button,input,select,textarea{font:inherit;color:inherit;accent-color:var(--green)}
+button,select,input[type=color]{cursor:pointer}
+button,select,textarea,input[type=text]{background:white;border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+button,.row,header,.brand,.tools,h2,.bar,label{display:flex;align-items:center;gap:8px}
+button{justify-content:center;font-weight:500;white-space:nowrap}
+button:hover{background:#f3f7f5;color:var(--green)}
+button:disabled{opacity:.4;cursor:default}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header,.bar,.row{justify-content:space-between}
+header{height:74px;border-bottom:1px solid var(--line);padding:0 32px}
+.brand{font:700 25px STKaiti,KaiTi,serif;letter-spacing:2px;gap:12px}
+.brand svg{width:39px;height:39px;color:white;background:var(--green);padding:6px;border-radius:11px;transform:rotate(-4deg)}
+.brand small{font:14px sans-serif;letter-spacing:1px;color:var(--dim);border-left:1px solid var(--line);padding-left:16px;margin-left:3px}
+.primary,.primary:hover{background:var(--green);color:white;padding-inline:20px}
+.primary:hover{filter:brightness(1.12)}
+main{display:grid;grid-template-columns:382px 1fr;height:calc(100dvh - 74px)}
+aside,article{overflow:auto;scrollbar-width:thin}
+aside{padding:0 24px;border-right:1px solid var(--line)}
+section{padding:21px 0;border-bottom:1px solid var(--line)}
+h2{font-size:16px;margin:0;font-weight:600}
+h2 svg,.link{color:var(--green)}
+.link,.bar button{background:none;border:0;padding:4px;font-size:13px}
+.tabs,.sets,.grids{display:grid;gap:8px;margin-top:15px;grid-template-columns:repeat(4,1fr)}
+.tabs{grid-template-columns:repeat(3,1fr);background:#f2f4f3;padding:4px;border-radius:9px;gap:3px}
+.tabs button{background:none;color:var(--dim);border:none;padding:7px 0}
+.tabs .active{color:var(--green);background:white;box-shadow:0 1px 5px #22332a1c;font-weight:600}
+.sets button,.grids button{flex-direction:column;padding:7px 0;gap:3px;font-size:12px;position:relative}
+.sets svg,.grids svg{width:30px;height:30px}
+.sets .active,.grids .active{background:var(--mint);border-color:#358675;color:var(--green)}
+.sets .active:after{content:'✓';position:absolute;right:4px;top:4px;background:var(--green);color:white;border-radius:50%;font:10px/13px sans-serif;width:13px}
+.muted,small{color:var(--dim);font-size:12px}
+#symbols,#writing,.field,.hint{margin-top:16px}
+.hint{padding:10px 12px;font-size:12px;color:#516d65;background:#f2f7f4;border-radius:7px}
+select,input[type=text],textarea{width:100%;min-width:0;padding:8px}
+textarea{resize:vertical;min-height:104px}
+.field label{flex:1;white-space:nowrap;justify-content:space-between}
+input[type=range]{width:52%}
+input[type=color]{background:none;border:none;width:40px;height:32px}
+article{background:radial-gradient(#d9dfdc .8px,transparent 1px) 0 0/17px 17px,#eff2f1;min-width:0}
+.bar{padding:12px 26px;background:#fafbfa;border-bottom:1px solid var(--line);position:sticky;top:0;font-size:13px;color:#52625f;z-index:1}
+.bar button:hover{background:#e5ece8}
+.div{height:17px;border-left:1px solid #d4dad7;margin:0 5px}
+#stage{padding:28px 0 48px;display:flex;justify-content:center;min-width:100%;width:max-content}
+canvas{box-shadow:0 3px 18px #21352f1c,0 1px 3px #21352f18;display:block}
+[hidden]{display:none!important}
+#notice{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);color:white;background:#203c35;padding:11px 20px;border-radius:10px;z-index:5}
+@media(max-width:960px){main{grid-template-columns:340px 1fr}aside{padding:0 16px}.brand small,#info{display:none}.bar{padding:10px}header{padding:0 16px}}
+@media(max-width:720px){header{height:60px;padding:0 10px;position:sticky;top:0;background:white;z-index:3}.brand{font-size:19px;gap:6px}.brand svg{width:30px;height:30px}.tools button{padding:8px}.tools span{display:none}main{display:flex;flex-direction:column;height:auto}aside{overflow:visible}article{order:-1;height:42dvh;flex:none}.bar{padding:5px 10px}#stage{padding:10px 0 20px}section{padding:14px 0}}
+</style>
+<header>
+<div class="brand"><span data-icon="logo"></span>习字笺<small>硬笔书法练习纸</small></div>
+<div class="tools">
+<button id="load" title="导入配置" aria-label="导入配置"><i data-icon="up"></i><span>导入配置</span></button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<button id="save" title="导出配置" aria-label="导出配置"><i data-icon="down"></i><span>导出配置</span></button>
+<button class="primary" id="pdf"><i data-icon="pdf"></i>下载 PDF</button>
+</div>
+</header>
+<main>
+<aside>
+<section>
+<div class="row"><h2><i data-icon="pen"></i>练习内容</h2><button class="link" id="reset"><i data-icon="reset"></i>重置</button></div>
+<div class="tabs" id="modes"></div>
+<div id="symbols">
+<div class="row"><b>选择练习符号 <small id="count"></small></b><button class="link" id="all"></button></div>
+<div class="sets" id="marks"></div>
+<div class="hint">从圆点起笔，沿箭头方向运笔。先描灰线，再在空格中独立练习。</div>
+</div>
+<div id="writing" hidden><label for="words">练习文字</label><textarea id="words" maxlength="500"></textarea>
+<div class="row"><small>每字一行，忽略空白</small><small id="length"></small></div>
+<select id="font" aria-label="示范字体"><option>楷体</option><option>宋体</option><option>黑体</option></select>
+<small>使用本机字体，缺少所选字体时由浏览器替代。</small></div>
+<div class="row field" id="traceRow">描摹格数<input id="trace" type="range" min="0" max="6"><output id="traceOut"></output></div>
+</section>
+<section>
+<h2><i data-icon="grid"></i>纸张设置</h2>
+<div class="row field"><label>纸张<select id="size"><option>A4</option><option>A5</option><option>B5</option><option>A3</option><option>Letter</option></select></label>
+<label>方向<select id="orient"><option>纵向</option><option>横向</option></select></label></div>
+<div class="field">格子类型</div><div class="grids" id="types"></div>
+<div class="row field">格子大小<input type="range" id="cell" min="10" max="25"><output id="cellOut"></output></div>
+<div class="row field"><label>格线颜色<input type="color" id="line"></label><label>纸张底色<input type="color" id="bg"></label></div>
+<div class="row field"><label>背景图片<input type="file" id="photo" accept="image/png,image/jpeg,image/webp" style="width:68%"></label></div>
+<div class="row field" id="opacityRow">透明度<input type="range" id="opacity" min="0" max="100"><button class="link" id="clear">移除</button></div>
+</section>
+<section>
+<h2><i data-icon="paper"></i>版面设置</h2>
+<label class="field">标题<input type="text" id="heading" maxlength="12" placeholder="使用默认标题" style="width:75%"></label>
+<label class="field"><input type="checkbox" id="head">显示标题、姓名和日期栏</label>
+<div class="row field" id="repeatRow">每个符号<input type="range" id="repeat" min="1" max="16"><output id="repeatOut"></output></div>
+<label class="field" id="guideRow"><input type="checkbox" id="guide">显示书写指导</label>
+</section>
+</aside>
+<article id="preview">
+<div class="bar">
+<div class="tools"><i data-icon="paper"></i>实时预览 <span id="info"></span></div>
+<div class="tools">
+<button id="prev" title="上一页"><i data-icon="prev"></i></button><span id="page"></span><button id="next" title="下一页"><i data-icon="next"></i></button>
+<span class="div"></span>
+<button id="minus" title="缩小">－</button><span id="zoom"></span><button id="plus" title="放大">＋</button>
+<button id="fit" title="恢复默认缩放"><i data-icon="fit"></i></button>
+</div></div>
+<div id="stage"><canvas id="sheet" aria-label="练习纸预览"></canvas></div>
+</article>
+</main>
+<div id="notice" role="status" hidden></div>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const icons={
+ logo:'M3 3H21V21H3Z M12 4V20 M4 12H20 M4 4L20 20 M20 4L4 20',
+ up:'M4 15V20H20V15 M12 16V3 M7 8L12 3L17 8',
+ down:'M4 15V20H20V15 M12 3V16 M7 11L12 16L17 11',
+ pdf:'M4 17V21H20V17 M12 3V16 M7 11L12 16L17 11',
+ pen:'M4 20L5 15L17 3Q18 2 20 4T21 7L9 19Z M14 6L18 10 M4 21H21',
+ reset:'M4 5V10H9 M4 10A8 8 0 1 1 5 17',
+ grid:'M3 3H21V21H3Z M12 3V21 M3 12H21',
+ paper:'M5 2H14L19 7V22H5Z M14 2V7H19 M9 12H15 M9 16H15',
+ prev:'M15 6L9 12L15 18',next:'M9 6L15 12L9 18',
+ fit:'M3 9V3H9 M15 3H21V9 M3 15V21H9 M15 21H21V15'
+}
+const svg=(d,extra='')=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/>'+extra+'</svg>'
+document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=svg(icons[i.dataset.icon]))
+// Each path starts at the dot. Last two coordinates define its endpoint.
+const drills=[
+ ['横线','M3 12L21 12','从左向右，平稳行笔'],
+ ['竖线','M12 3L12 21','从上向下，保持垂直'],
+ ['左斜线','M19 4L5 20','从右上向左下，斜度一致'],
+ ['右斜线','M5 4L19 20','从左上向右下，匀速行笔'],
+ ['上弧线','M3 17Q12 -2 21 17','由左向右，先上行再下行'],
+ ['下弧线','M3 7Q12 26 21 7','由左向右，先下行再上行'],
+ ['波浪线','M2 12C5 -4 8 28 12 12S19 28 22 12','向右连续起伏，转弯处保持流畅'],
+ ['折线','M2 18L7 6L12 18L17 6L22 18','向右先上后下，转折处稍缓'],
+ ['横折','M4 5L19 5L19 20','先向右，再折向下'],
+ ['竖折','M5 4L5 19L20 19','先向下，再折向右'],
+ ['圆圈','M12 3A9 9 0 1 1 12 21A9 9 0 1 1 12 3','从上方起笔，顺时针绕回起点'],
+ ['回环线','M2 18C15 6 6 1 6 10C6 27 23 10 17 6C12 3 12 21 22 17','向右上绕圈，连续向右推进']
+]
+const sizes={A4:[210,297],A5:[148,210],B5:[176,250],A3:[297,420],Letter:[215.9,279.4]}
+const modes=['控笔练习','汉字临摹','空白练习'], types=['米字格','田字格','方格','横线格']
+const defaults={version:1,mode:0,type:0,marks:[0,1,2,3,4,5],size:'A4',orient:'纵向',cell:15,line:'#bc8177',bg:'#ffffff',photo:'',opacity:85,words:'永和九年，岁在癸丑',font:'楷体',heading:'',head:true,guide:true,trace:4,repeat:2}
+let exporting=false
+let s={...defaults},photo=null,page=0,plan,scale=1,timer
+function message(t){
+ clearTimeout(timer);$('notice').hidden=false;$('notice').textContent=t
+ timer=setTimeout(()=>$('notice').hidden=true,3200)
+}
+function buttons(id,names,change){
+ names.forEach((name,i)=>{
+  const b=document.createElement('button')
+  b.innerHTML=name;b.onclick=()=>{change(i);refresh()};$(id).append(b)
+ })
+}
+buttons('modes',modes,i=>s.mode=i)
+buttons('types',types.map((t,i)=>svg([icons.grid+' M3 3L21 21 M3 21L21 3',icons.grid,'M3 3H21V21H3Z','M2 4H22 M2 12H22 M2 20H22'][i])+t),i=>s.type=i)
+function dot(d){
+ const [x,y]=d.match(/[\d.]+/g)
+ return '<circle cx="'+x+'" cy="'+y+'" r="1.6" fill="currentColor"/>'
+}
+buttons('marks',drills.map(([name,d])=>svg(d,dot(d))+name),i=>{
+ if(s.marks.includes(i)&&s.marks.length===1)return message('请至少保留一个练习符号')
+ s.marks=s.marks.includes(i)?s.marks.filter(j=>j!==i):[...s.marks,i].sort((a,b)=>a-b)
+})
+$('all').onclick=()=>{s.marks=s.marks.length===drills.length?[0]:drills.map((_,i)=>i);refresh()}
+const fields=Object.keys(defaults).filter(k=>$(k)&&k!=='marks'&&k!=='photo')
+for(const k of fields)$(k).oninput=e=>{
+ const el=e.target
+ s[k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value
+ refresh(false)
+}
+function refresh(sync=true){
+ if(sync)for(const k of fields){
+  const el=$(k)
+  if(el.type==='checkbox')el.checked=s[k];else el.value=s[k]
+ }
+ for(const [id,key] of [['modes','mode'],['marks','marks'],['types','type']]){
+  Array.from($(id).children).forEach((b,i)=>{
+   const active=id==='marks'?s.marks.includes(i):s[key]===i
+   b.classList.toggle('active',active);b.setAttribute('aria-pressed',active)
+  })
+ }
+ $('count').textContent='已选 '+s.marks.length+' 项'
+ $('all').textContent=s.marks.length===drills.length?'仅留横线':'全选'
+ document.querySelector('.hint').textContent=(s.guide?'从圆点起笔，沿箭头方向运笔。':'')+(s.trace?'先描灰线，再在空格中独立练习。':'观察示范，在空格中独立练习。')
+ $('length').textContent=s.words.length+' / 500'
+ for(const id of ['symbols','repeatRow','guideRow'])$(id).hidden=s.mode!==0
+ $('writing').hidden=s.mode!==1;$('traceRow').hidden=s.mode===2
+ $('opacityRow').hidden=!s.photo
+ const maxTrace=Math.min(6,layoutColumns(s)-1)
+ $('trace').max=maxTrace;$('trace').value=Math.min(s.trace,maxTrace)
+ $('traceOut').textContent=$('trace').value+' 格';$('cellOut').textContent=s.cell+' mm';$('repeatOut').textContent=s.repeat+' 行'
+ page=0;plan=layout(s);preview()
+}
+// Geometry is in millimetres for both preview and export.
+function layoutColumns(c){
+ return Math.floor((sizes[c.size][c.orient==='纵向'?0:1]-24)/c.cell)
+}
+function layout(c){
+ const [w,h]=c.orient==='纵向'?sizes[c.size]:[...sizes[c.size]].reverse()
+ const cols=layoutColumns(c),x=(w-cols*c.cell)/2
+ const top=c.head?29:12,bottom=h-13
+ const guide=c.mode===0&&c.guide?8:0
+ const repeat=c.mode===0?c.repeat:1
+ const items=c.mode===0?c.marks:c.mode===1?Array.from(c.words.replace(/\s/g,'')):[]
+ const pages=[[]]
+ let y=top
+ if(!items.length){
+  while(y+c.cell<=bottom){pages[0].push({y,n:1});y+=c.cell+2}
+ }else for(const item of items){
+  let remaining=repeat
+  while(remaining){
+   const want=guide+remaining*c.cell
+   if(y+want>bottom&&y>top){pages.push([]);y=top}
+   const n=Math.min(remaining,Math.floor((bottom-y-guide)/c.cell))
+   pages.at(-1).push({y:y+guide,n,item})
+   y+=guide+n*c.cell+(c.mode===0?3:2)
+   remaining-=n
+  }
+ }
+ return {w,h,x,cols,pages}
+}
+const fonts={楷体:'Kaiti SC,STKaiti,KaiTi,serif',宋体:'Songti SC,SimSun,serif',黑体:'PingFang SC,Microsoft YaHei,sans-serif'}
+function draw(canvas,c,l,index,density,img){
+ const {w,h,x,cols,pages}=l,a=c.cell,r=w-x
+ canvas.width=Math.round(w*density);canvas.height=Math.round(h*density)
+ const g=canvas.getContext('2d')
+ g.scale(canvas.width/w,canvas.height/h)
+ g.fillStyle=c.bg;g.fillRect(0,0,w,h)
+ if(img){
+  const z=Math.max(w/img.width,h/img.height)
+  g.globalAlpha=1-c.opacity/100;g.drawImage(img,(w-img.width*z)/2,(h-img.height*z)/2,img.width*z,img.height*z);g.globalAlpha=1
+ }
+ const ink='#253331',dim='#626965',red='#b25242'
+ function text(t,u,v,size,color=ink,align='left',font=fonts.黑体,width=w,bold=false){
+  g.font=(bold?'bold ':'')+size+'px '+font;g.textAlign=align;g.textBaseline='middle';g.fillStyle=color;g.fillText(t,u,v,width)
+ }
+ function line(u,v,U,V){g.moveTo(u,v);g.lineTo(U,V)}
+ if(c.head){
+  const title=c.heading.trim()||['硬笔控笔练习','硬笔汉字临摹','硬笔书法练习'][c.mode]
+  const tw=Math.min(r-x-65,title.length*6.8)
+  text(title,x,17,6.8,ink,'left',fonts.宋体,tw,true)
+  g.fillStyle=red;g.fillRect(x+tw+2,12.7,5,8.6)
+  text('习',x+tw+4.5,15,3.6,'white','center',fonts.楷体)
+  text('字',x+tw+4.5,19,3.6,'white','center',fonts.楷体)
+  text('姓名',r-55,18,3.4,dim);text('日期',r-26,18,3.4,dim)
+  g.beginPath();line(r-46,20,r-30,20);line(r-17,20,r,20);g.strokeStyle=dim;g.lineWidth=.18;g.stroke()
+  g.beginPath();line(x,24,r,24);g.strokeStyle=c.line;g.lineWidth=.32;g.stroke()
+ }
+ function grid(y,n){
+  g.save();g.strokeStyle=c.line;g.lineWidth=.23;g.beginPath()
+  for(let j=0;j<=n;j++)line(x,y+j*a,r,y+j*a)
+  if(c.type!==3)for(let i=0;i<=cols;i++)line(x+i*a,y,x+i*a,y+n*a)
+  g.stroke()
+  if(c.type<2){
+   g.globalAlpha=.63;g.setLineDash([.85,.7]);g.lineWidth=.15;g.beginPath()
+   for(let i=0;i<cols;i++)for(let j=0;j<n;j++){
+    const u=x+i*a,v=y+j*a
+    line(u,v+a/2,u+a,v+a/2);line(u+a/2,v,u+a/2,v+a)
+    if(!c.type){line(u,v,u+a,v+a);line(u+a,v,u,v+a)}
+   }
+   g.stroke()
+  }
+  g.restore()
+ }
+ function mark(item,u,v,demo){
+  if(c.mode===1)return text(item,u,v,a*.78,demo?ink:'#b5b5b5','center',fonts[c.font],a*.9)
+  const d=drills[item][1],nums=d.match(/-?[\d.]+/g).map(Number)
+  g.save();g.translate(u,v);g.scale(a/30,a/30);g.translate(-12,-12)
+  g.strokeStyle=demo?ink:'#b3b5b4';g.lineWidth=demo?1.35:1.1;g.lineCap='round';g.lineJoin='round'
+  g.stroke(new Path2D(d))
+  if(demo&&c.guide){
+   g.fillStyle=red;g.beginPath();g.arc(nums[0],nums[1],1.65,0,7);g.fill()
+   const [ex,ey]=item===10?[21,12]:nums.slice(-2)
+   const theta=item===10?Math.PI/2:Math.atan2(ey-nums.at(-3),ex-nums.at(-4))
+   g.translate(ex,ey);g.rotate(theta);g.beginPath();g.moveTo(1.5,0);g.lineTo(-2.5,-2);g.lineTo(-2.5,2);g.fill()
+  }
+  g.restore()
+ }
+ for(const {y,n,item} of pages[index]){
+  if(item!==undefined&&c.mode===0&&c.guide){
+   text(String(item+1).padStart(2,'0'),x,y-4.2,3.6,red,'left','sans-serif',6,true)
+   text(drills[item][0],x+7,y-4.2,4,ink,'left',fonts.黑体,13,true)
+   text(drills[item][2],x+23,y-4.2,3.35,dim,'left',fonts.黑体,r-x-24)
+  }
+  grid(y,n)
+  if(item!==undefined)for(let i=0;i<Math.min(cols,1+c.trace);i++)mark(item,x+(i+.5)*a,y+a/2,i===0)
+ }
+ if(c.mode===0&&c.guide)text('圆点起笔，顺箭头运笔。图形走向仅为练习建议。',x,h-8,2.8,dim,'left',fonts.黑体,r-x-18)
+ text((index+1)+' / '+pages.length,r,h-8,3,dim,'right')
+}
+function resize(){
+ const space=$('preview').clientWidth
+ const width=Math.min(space-(space<500?24:60),plan.w*3.35)
+ $('sheet').style.width=width*scale+'px'
+ $('zoom').textContent=Math.round(scale*100)+'%'
+ $('minus').disabled=scale<=.5;$('plus').disabled=scale>=2
+}
+function preview(){
+ const {w,h,pages}=plan
+ $('info').textContent=' · '+s.size+'  '+w+' × '+h+' mm'
+ $('page').textContent=(page+1)+' / '+pages.length
+ $('prev').disabled=!page;$('next').disabled=page===pages.length-1
+ $('pdf').disabled=exporting||s.mode===1&&!s.words.trim()
+ resize();draw($('sheet'),s,plan,page,8,photo)
+}
+window.onresize=resize
+$('prev').onclick=()=>{page--;preview()}
+$('next').onclick=()=>{page++;preview()}
+$('minus').onclick=()=>{scale-=.25;resize()}
+$('plus').onclick=()=>{scale+=.25;resize()}
+$('fit').onclick=()=>{scale=1;resize()}
+function download(blob,name){
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+// Store each page as a high-resolution JPEG to preserve local Chinese fonts.
+async function makePDF(c,img,progress){
+ const l=layout(c),canvas=document.createElement('canvas')
+ const W=(l.w*72/25.4).toFixed(4),H=(l.h*72/25.4).toFixed(4)
+ const parts=[],offsets=[0],encoder=new TextEncoder()
+ let bytes=0
+ function add(data){
+  const part=typeof data==='string'?encoder.encode(data):data
+  parts.push(part);bytes+=part.size??part.length
+ }
+ function object(id,body,stream){
+  offsets[id]=bytes;add(id+' 0 obj\n<< '+body+' >>\n')
+  if(stream){add('stream\n');add(stream);add('\nendstream\n')}
+  add('endobj\n')
+ }
+ add('%PDF-1.4\n%纸笺\n')
+ object(1,'/Type /Catalog /Pages 2 0 R')
+ object(2,'/Type /Pages /Count '+l.pages.length+' /Kids ['+l.pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+']')
+ for(let i=0;i<l.pages.length;i++){
+  progress(i+1,l.pages.length)
+  draw(canvas,c,l,i,300/25.4,img)
+  const image=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.96))
+  if(!image||image.type!=='image/jpeg')throw Error('无法编码页面')
+  const id=3+i*3,cmd='q '+W+' 0 0 '+H+' 0 0 cm /Sheet Do Q'
+  object(id,'/Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /Sheet '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R')
+  object(id+1,'/Type /XObject /Subtype /Image /Width '+canvas.width+' /Height '+canvas.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+image.size,image)
+  object(id+2,'/Length '+cmd.length,cmd)
+ }
+ canvas.width=0
+ const start=bytes
+ add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n')
+ for(const off of offsets.slice(1))add(String(off).padStart(10,'0')+' 00000 n \n')
+ add('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n')
+ return new Blob(parts,{type:'application/pdf'})
+}
+$('pdf').onclick=async()=>{
+ const btn=$('pdf'),old=btn.innerHTML,c={...s}
+ exporting=true;btn.disabled=true
+ try{
+  const result=await makePDF(c,photo,(i,n)=>btn.textContent='生成中 '+i+'/'+n)
+  download(result,modes[c.mode]+'-'+c.size+'.pdf')
+ }catch(e){message('生成失败，请减少练习内容后重试')}
+ finally{exporting=false;btn.innerHTML=old;btn.disabled=s.mode===1&&!s.words.trim()}
+}
+function valid(v){
+ if(!v||v.version!==1)return false
+ for(const [k,value] of Object.entries(defaults)){
+  if(typeof v[k]!==typeof value)return false
+  if(!fields.includes(k))continue
+  const el=$(k)
+  if(el.type==='range'&&(!Number.isInteger(v[k])||v[k]<+el.min||v[k]>(k==='trace'?6:+el.max)))return false
+  if(el.type==='color'&&!/^#[0-9a-f]{6}$/i.test(v[k]))return false
+  if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v[k]))return false
+  if(el.maxLength>0&&v[k].length>el.maxLength)return false
+ }
+ const index=(i,list)=>Number.isInteger(i)&&i>=0&&i<list.length
+ return index(v.mode,modes)&&index(v.type,types)&&Array.isArray(v.marks)&&v.marks.length>0&&
+  new Set(v.marks).size===v.marks.length&&v.marks.every(i=>index(i,drills))&&
+  (!v.photo||/^data:image\/(jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(v.photo))
+}
+async function decode(src){
+ if(!src)return null
+ const img=new Image();img.src=src;await img.decode();return img
+}
+$('save').onclick=()=>download(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),'习字笺配置.json')
+$('load').onclick=()=>$('file').click()
+$('file').onchange=async e=>{
+ const file=e.target.files[0];e.target.value=''
+ if(!file)return
+ try{
+  if(file.size>16*1024*1024)throw Error()
+  const data=JSON.parse(await file.text())
+  if(!valid(data))throw Error()
+  const img=await decode(data.photo)
+  s=Object.fromEntries(Object.keys(defaults).map(k=>[k,data[k]]))
+  photo=img;$('photo').value='';refresh();message('配置已导入')
+ }catch{message('配置无效，请选择习字笺导出的 JSON 文件')}
+}
+$('photo').onchange=async e=>{
+ const file=e.target.files[0]
+ if(!file)return
+ const url=URL.createObjectURL(file)
+ try{
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error()
+  const img=await decode(url),z=Math.min(1,1800/Math.max(img.width,img.height))
+  const cv=document.createElement('canvas')
+  cv.width=Math.max(1,Math.round(img.width*z));cv.height=Math.max(1,Math.round(img.height*z))
+  cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height)
+  const data=cv.toDataURL('image/webp',.9)
+  if(data.length>15000000)throw Error()
+  photo=await decode(data);s.photo=data;refresh()
+ }catch{e.target.value='';message('请选择尺寸较小的 PNG、JPEG 或 WebP 图片')}
+ finally{URL.revokeObjectURL(url)}
+}
+$('clear').onclick=()=>{photo=null;s.photo='';$('photo').value='';refresh()}
+$('reset').onclick=()=>{s={...defaults};photo=null;scale=1;$('photo').value='';refresh()}
+refresh()
+</script>
+</html>
