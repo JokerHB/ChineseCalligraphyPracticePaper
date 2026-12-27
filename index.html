@@ -58,6 +58,20 @@ canvas{box-shadow:0 3px 18px #21352f1c,0 1px 3px #21352f18;display:block}
 #marks{max-height:235px;overflow:auto;scrollbar-width:thin;padding-right:3px}
 #marks svg{stroke-width:1.05}
 #marks button{min-height:68px}
+#modes{grid-template-columns:repeat(5,1fr);font-size:12px}
+#modes button:nth-child(4){order:-1}
+#course label{white-space:nowrap}
+#course select,#course input[type=text]{flex:1}
+#course .pair{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#course .pair select{font-size:13px}
+#summary{margin-top:12px;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+#summary>div{display:flex;align-items:center;gap:11px;padding:10px 12px}
+#summary>div+div{border-top:1px solid var(--line)}
+#summary svg{width:38px;height:38px;stroke-width:.9;color:#334942;background:#f4f6f5;padding:4px}
+#summary small{display:block}
+#course p{margin:6px 0 0}
+#lesson{font-weight:600;color:var(--green)}
+.tabs button:last-child{min-width:0}
 </style>
 <header>
 <div class="brand"><span data-icon="logo"></span>习字笺<small>硬笔书法练习纸</small></div>
@@ -73,16 +87,33 @@ canvas{box-shadow:0 3px 18px #21352f1c,0 1px 3px #21352f18;display:block}
 <section>
 <div class="row"><h2><i data-icon="pen"></i>练习内容</h2><button class="link" id="reset"><i data-icon="reset"></i>重置</button></div>
 <div class="tabs" id="modes"></div>
+<div id="art">
+<label class="field">线描主题<select id="scene" style="width:70%"><option value="0">远山落日</option><option value="1">锦鲤游波</option><option value="2">海岸灯塔</option><option value="all">全部三张</option></select></label>
+<div class="row field">线条浓度<input type="range" id="strength" min="15" max="100"><output id="strengthOut"></output></div>
+</div>
+<div id="course">
+<label class="field">练习课页<select id="lesson"></select></label>
+<label class="field"><input type="checkbox" id="book">生成整册（18 组练习）</label>
+<div id="custom">
+<div class="pair field"><select id="first" aria-label="第一项控笔图形"></select><select id="second" aria-label="第二项控笔图形"></select></div>
+<label class="field">例字与复习字<input id="examples" type="text" maxlength="12"></label>
+<p class="muted">前两字配合笔画，后四字用于复习。留空沿用本课例字。</p>
+</div>
+<div id="summary"></div>
+<div class="hint" id="courseNote"></div>
+</div>
 <div id="symbols">
+<label class="field">控笔版式<select id="practice" style="width:68%"><option>三行递进</option><option>单格描摹</option></select></label>
 <div class="row"><b>选择练习符号 <small id="count"></small></b><button class="link" id="all"></button></div>
-<label class="field"><select id="category" aria-label="符号分类"><option>全部符号 · 44</option><option>基础线条 · 12</option><option>排线与网格 · 12</option><option>转折与波纹 · 10</option><option>回环与图形 · 10</option><option>仅看已选</option></select></label>
+<label class="field"><select id="category" aria-label="符号分类"><option>全部符号 · 80</option><option>基础线条 · 12</option><option>排线与网格 · 12</option><option>转折与波纹 · 10</option><option>回环与图形 · 10</option><option>课页控笔 · 36</option><option>仅看已选</option></select></label>
 <div class="sets" id="marks"></div>
-<label class="field">辅助点<select id="aid" style="width:68%"><option>多点辅助</option><option>减点辅助</option><option>无辅助</option></select></label>
 <div class="hint">从圆点起笔，沿箭头方向运笔。先描灰线，再在空格中独立练习。</div>
 </div>
+<label class="field" id="assist">辅助点<select id="aid" style="width:68%"><option>多点辅助</option><option>减点辅助</option><option>无辅助</option></select></label>
 <div id="writing" hidden><label for="words">练习文字</label><textarea id="words" maxlength="500"></textarea>
 <div class="row"><small>每字一行，忽略空白</small><small id="length"></small></div>
-<select id="font" aria-label="示范字体"><option>楷体</option><option>宋体</option><option>黑体</option></select>
+</div>
+<div id="fontRow" class="field"><select id="font" aria-label="示范字体"><option>楷体</option><option>宋体</option><option>黑体</option></select>
 <small>使用本机字体，缺少所选字体时由浏览器替代。</small></div>
 <div class="row field" id="traceRow">描摹格数<input id="trace" type="range" min="0" max="6"><output id="traceOut"></output></div>
 </section>
@@ -90,9 +121,10 @@ canvas{box-shadow:0 3px 18px #21352f1c,0 1px 3px #21352f18;display:block}
 <h2><i data-icon="grid"></i>纸张设置</h2>
 <div class="row field"><label>纸张<select id="size"><option>A4</option><option>A5</option><option>B5</option><option>A3</option><option>Letter</option></select></label>
 <label>方向<select id="orient"><option>纵向</option><option>横向</option></select></label></div>
-<div class="field">格子类型</div><div class="grids" id="types"></div>
-<div class="row field">行间距<input type="range" id="gap" min="0" max="15"><output id="gapOut"></output></div>
-<div class="row field">格子大小<input type="range" id="cell" min="10" max="25"><output id="cellOut"></output></div>
+<div class="field" id="gridLabel">格子类型</div><div class="grids" id="types"></div>
+<div class="row field" id="courseGapRow">行间距<input type="range" id="courseGap" min="0" max="4"><output id="courseGapOut"></output></div>
+<div class="row field" id="gapRow">行间距<input type="range" id="gap" min="0" max="15"><output id="gapOut"></output></div>
+<div class="row field" id="cellRow">格子大小<input type="range" id="cell" min="10" max="25"><output id="cellOut"></output></div>
 <div class="row field"><label>格线颜色<input type="color" id="line"></label><label>纸张底色<input type="color" id="bg"></label></div>
 <div class="row field"><label>背景图片<input type="file" id="photo" accept="image/png,image/jpeg,image/webp" style="width:68%"></label></div>
 <div class="row field" id="opacityRow">透明度<input type="range" id="opacity" min="0" max="100"><button class="link" id="clear">移除</button></div>
@@ -220,11 +252,85 @@ drills.push(
  ['双八字',stack('M7 12c-15 -13 15 -13 0 0c-15 13 15 13 0 0',2,10,0),'先左后右，从交叉点向左上绕上圈，再向左下绕下圈'],
  ['同心心形',heart(10)+heart(6.3),'先外后内，从顶部凹口向右上绕，经下尖回到凹口']
 )
+// Each entry is one printable unit: two warm-ups, two strokes, then review.
+const tower=series(6,i=>'M'+(9.5-i*1.5)+' '+(2+4*i)+'h'+(5+3*i))
+const fan=series(5,i=>'M2 '+(9+i*3.2)+'Q'+(8+i*2)+' '+(7+i*3.5)+' '+(13+i*2.3)+' '+(2+i*1.5))
+const dotted=series(3,j=>series(3,i=>'M'+(6+i*7)+' '+(2+j*8)+'l-2 3'))
+const spoke=series(12,i=>{
+ const t=Math.PI*i/6
+ return 'M12 12q'+[5*Math.sin(t)-2*Math.cos(t),-5*Math.cos(t)-2*Math.sin(t),10*Math.sin(t),-10*Math.cos(t)].map(n=>n.toFixed(3)).join(' ')
+})
+const circles=series(3,i=>{
+ const r=10-i*3
+ return 'M12 '+(12-r)+'a'+r+' '+r+' 0 1 1 0 '+2*r+'a'+r+' '+r+' 0 1 1 0 -'+2*r
+})
+const drillsStart=drills.length
+drills.push(
+ ['横斜线',series(6,i=>'M2 '+(3+i*3.8)+'l20 -1.5'),'从左向右微微上行，每横等长'],
+ ['横塔线',tower,'逐行向右写，横线由短到长，中点对齐'],
+ ['上下斜线','M2 2L22 5L2 8L22 11L2 14L22 17L2 20L22 23','左上起笔，向右下、左下交替折行'],
+ ['Z 形线',stack('M2 3h9l-9 9h9l-9 9h9',2,11,0),'横向右，斜向左下，再横向右，先左列后右列'],
+ ['竖直线',transpose(rows),'自左向右换笔，每竖由上向下'],
+ ['竖塔线',series(6,i=>'M'+(2+i*4)+' '+(17-3*i)+'V22'),'从上向下，逐笔加长，底端对齐'],
+ ['左右斜线','M2 2L5 22L8 2L11 22L14 2L17 22L20 2L23 22','从左上起，向右下、右上交替折行'],
+ ['竖连线','M2 3V22L8 3V22L15 3V22L22 3V22','竖直下行，轻提向右上，再向下写竖'],
+ ['同向弧线',stack('M2 7q14 -1 20 -6',3,0,7),'从左向右，先缓后陡，逐行换笔'],
+ ['相背弧线','M2 2Q10 12 2 22M6 2Q14 12 6 22M18 2Q10 12 18 22M22 2Q14 12 22 22','由上向下，左组向右弯，右组向左弯'],
+ ['左弧线',fan,'从左下向右上弯行，逐笔展开'],
+ ['连弧线',stack('M3 2q7 1 0 7q7 1 0 7q6 0 0 6',3,7,0),'由上向下，向右鼓出再折回，逐列换笔'],
+ ['右弧线',series(5,i=>'M'+(11-i*2.3)+' '+(2+i*1.5)+'Q'+(16-i*2)+' '+(7+i*3.5)+' 22 '+(9+i*3.2)),'由左上向右下弯行，逐笔展开'],
+ ['上弧线',stack('M2 6q10 -6 20 0',3,0,7.5),'从左向右，先上后下，弧顶居中'],
+ ['左斜点线',dotted,'逐行从左到右，每点向左下短写'],
+ ['右斜点线',dotted.replaceAll('l-2','l2'),'逐行从左到右，每点向右下短写'],
+ ['横波浪线',stack(wave,3,0,7),'由左向右，轻快起伏，波长均匀'],
+ ['竖波浪线',stack(transpose(wave),3,7,0),'由上向下，左右摆动，逐列换笔'],
+ ['横弯折线',series(3,i=>'M2 '+(2+i*5)+'h'+(16-i*5)+'q4 0 3 4l-1 '+(16-i*5)),'由外到内，先向右，圆转向下略内收'],
+ ['竖弯折线',series(3,i=>'M'+(2+i*5)+' 2v'+(16-i*5)+'q0 4 4 4h'+(16-i*5)),'由外到内，先向下，圆转向右'],
+ ['折角线',series(5,i=>'M2 '+(3+i*3)+'h'+(20-i*3)+'l-'+(17-i*3)+' '+(17-i*3)),'向右写横，折向左下，逐笔缩短'],
+ ['锯齿线','M10 2L2 7L10 12L2 17L10 22M14 2L22 7L14 12L22 17L14 22','左列先向左下，右列先向右下，连续折行'],
+ ['直角线',drills[40][1],'先横折，再从左侧另起竖折，逐行书写'],
+ ['三角线',stack('M8 3l-6 9l6 9Z',3,7,0),'右上起，向左下、右下，再向上闭合'],
+ ['风车线',spoke,'由中心向外弯行，顺时针逐笔换向'],
+ ['鱼鳞线',stack('M2 2q0 8 8 8M13 2q0 8 8 8',2,0,11),'先上排后下排，由上向下圆转向右'],
+ ['同心圆',circles,'由外到内，每圈从顶端顺时针闭合'],
+ ['蚊香线',spiral(-1),'从最右端向上，逆时针连续向内收'],
+ ['全回线',square,'从左下向上、右、下、左，顺时针向内收'],
+ ['半回线',series(3,i=>'M'+(2+i*4)+' '+(4+i*4)+'v'+(18-4*i)+'M'+(4+i*4)+' '+(2+i*4)+'h'+(18-i*4)+'v'+(20-i*4)),'向下写竖，提笔写横折，逐层向内'],
+ ['横折线',ray,'向右写横，沿左下斜线折回，连续向下'],
+ ['星形线',drills[41][1],'从顶尖向右下，顺时针沿轮廓闭合'],
+ ['阶梯线',stack('M2 2v6h4v6h4v8',2,11,0),'向下写竖，向右写横，交替折行'],
+ ['梯形线',series(3,i=>'M2 '+(2+i*5)+'h'+(11-i*3)+'v5h5v5h4v2'),'先右后下，逐级转折，先上排后下排'],
+ ['风向线','M3 2V22M3 3Q6 7 10 7M3 7Q8 13 15 13M3 11Q12 20 22 20','先写左竖，再从竖上向右下分笔写弧'],
+ ['S 形线','M10 5C3 -4 -2 9 6 12S10 25 2 20M14 5C21 -4 26 9 18 12S14 25 22 20','上端起笔，左形先向左上，右形反向，圆转下行']
+)
+const lessons=[
+ ['横画的长短','长横','M2 13Q12 11 22 12','向右微升，收笔稍按','上','短横','M7 13L17 11','向右上短写，切勿拖长','二','三士于王','长横舒展，短横紧凑'],
+ ['横画的呼应','附钩横','M4 12L20 10L17 14','向右微升，末端向左下钩','云','连横','M5 7L19 6L5 17L20 16','两横向右，轻连至左下','三','言主丰五','实写横画，轻写牵丝'],
+ ['竖画的收笔','垂露竖','M12 2V21','垂直下行，收笔稍停','木','悬针竖','M12 2L12 22','向下渐提，末端出锋','中','十千半年','竖要直，收笔分轻重'],
+ ['竖画的连接','附钩竖','M11 3L10 21L15 16','向下写竖，向右上挑出','山','连竖','M7 4L6 20L17 4L17 21','下行后轻提向右上，再下行','川','州册曲出','两竖之间的连线要轻'],
+ ['撇的方向','斜撇','M19 3Q15 15 4 21','由右上向左下，渐提出锋','人','竖撇','M14 2Q15 16 7 22','先竖直下行，再向左撇','月','开升用风','看清撇向，再逐渐提笔'],
+ ['撇的连带','附钩撇','M18 3Q14 14 5 20L11 18','向左下撇，末端轻回向右上','少','连撇','M18 3L6 11L18 9Q13 18 4 22','撇向左下，向右上轻带再撇','多','形彩杉彡','几撇相连，长短有别'],
+ ['捺的伸展','正捺','M3 5C11 7 12 19 22 19','向右下渐按，捺脚向右出锋','大','反捺','M4 6Q15 9 20 18','向右下由轻到重，收住笔锋','天','太夫文义','留意捺脚与收笔'],
+ ['点的轻重','左点','M14 7Q14 13 9 17','从右上向左下，轻入稍按','小','右点','M9 7Q14 10 16 17','向右下点，收笔稍按','六','心火亦水','点虽短，也有方向'],
+ ['点的连带','横连点','M4 10Q5 16 10 12T20 13','从左向右，轻带过渡','兴','纵连点','M10 4L15 8L8 13L14 19','从上向下，点重连线轻','冬','并羊令尽','轻连重落，注意间距'],
+ ['横折与竖折','横折','M4 5L20 4L18 20','先向右，折向下略内收','口','竖折','M5 4L4 19L21 18','先向下，再折向右','山','日田出区','转折略停，避免重描'],
+ ['撇折与撇点','撇折','M14 3L4 17L21 14','向左下撇，再折向右上','云','撇点','M15 3L6 14Q15 15 21 21','先向左下，再向右下写长点','女','去么好如','注意折点的位置'],
+ ['横钩与竖钩','横钩','M3 9L21 8L16 14','先向右，再向左下钩','买','竖钩','M13 2V21L8 17','向下写竖，向左上钩','手','写字子水','转向时稍停，出钩要短'],
+ ['弯钩与斜钩','弯钩','M9 2Q16 11 13 21L8 18','先向右下弯，再向左上钩','了','斜钩','M5 3Q11 20 20 21L20 15','向右下舒展，末端向上钩','戈','子乎我成','斜钩舒展，弯钩内收'],
+ ['卧钩与竖弯钩','卧钩','M3 9Q7 20 20 17L16 12','向右下平缓转弯，向左上钩','心','竖弯钩','M6 3V14Q6 20 11 20H20L20 14','先竖后弯，向右行再上钩','电','想思已把','弯处圆转，底部平稳'],
+ ['横折钩与横折提','横折钩','M3 5H19L17 21L12 17','横折向下，末端向左上钩','习','横折提','M5 7L13 6V20L20 14','横折向下，再向右上提','计','月门话识','辨清钩与提的朝向'],
+ ['连续转折','横撇','M4 6L20 5Q17 15 5 21','横向右，折向左下撇出','又','横撇弯钩','M5 4L18 3L10 11Q21 16 12 21L8 18','横撇后向右下弯，向左上钩','队','双友阳那','转折有次序，弯钩不宜大'],
+ ['多折与出钩','竖折折钩','M6 3L4 11L20 10L17 21L12 18','竖折向右，再折下向左上钩','马','横折折折钩','M4 4L16 3L11 10L20 9L17 21L12 18','右、左下、右、下，向左上钩','乃','与弓秀奶','看准转折，末钩短促'],
+ ['弯钩的变化','横斜钩','M3 5L15 4Q15 17 21 20L21 14','横后斜向右下，末端上钩','飞','横折弯钩','M3 5L14 4V15Q14 20 18 20H21V15','横折下行，圆转向右再上钩','九','风气几丸','区分斜行与竖直下行']
+]
+const strokeForms=lessons.flatMap(a=>[a.slice(1,4),a.slice(5,8)])
+const forms=drills.concat(strokeForms)
+
 // Sample the same SVG curves used for the thumbnails and the printed model.
 const samples=new Map()
 function geometry(id){
  if(samples.has(id))return samples.get(id)
- const d=drills[id][1]
+ const d=forms[id][1]
  const strokes=d.trim().split(/(?=M)/).map(part=>{
   const path=document.createElementNS('http://www.w3.org/2000/svg','path')
   path.setAttribute('d',part)
@@ -250,18 +356,120 @@ function geometry(id){
    }
    return pts
   }
+  // Straight strokes use their endpoints. Curves need a few extra anchors.
+  const curved=/[aAcCqQtTsS]/.test(part)||part.length>=200
+  const closed=Math.hypot(point(0).x-point(len).x,point(0).y-point(len).y)<.05
+  const keyCount=curved?Math.max(closed?4:2,Math.ceil(len/7)):0
+  const keys=id===drills.length?[point(0),point(len)]:curved?Array.from({length:keyCount+(closed?0:1)},(_,i)=>point(len*i/keyCount)):corners.map(point)
+  const reduced=keys.filter((p,i)=>!i||i===keys.length-1||i%2===0)
   const at=Math.min(corners[1]*.72,5)
   const p=point(at-.25),q=point(at+.25)
-  return {start:point(0),arrow:point(at),angle:Math.atan2(q.y-p.y,q.x-p.x),
+  const pen=id>=drills.length?Array.from({length:81},(_,i)=>point(len*i/80)):null
+  return {keys,reduced,pen,start:point(0),arrow:point(at),angle:Math.atan2(q.y-p.y,q.x-p.x),
    dense:dots(1.8),sparse:dots(4.6)}
+ })
+ if(strokes.length>2)strokes.forEach((stroke,i)=>{
+  if(i%2&&i<strokes.length-1&&stroke.keys.length===2)stroke.reduced=[stroke.start]
  })
  const result={path:new Path2D(d),strokes}
  samples.set(id,result)
  return result
 }
 const sizes={A4:[210,297],A5:[148,210],B5:[176,250],A3:[297,420],Letter:[215.9,279.4]}
-const modes=['控笔练习','汉字临摹','空白练习'], types=['米字格','田字格','方格','横线格']
-const defaults={version:2,gap:2,aid:"无辅助",mode:0,type:0,marks:[0,1,2,3,4,5],size:'A4',orient:'纵向',cell:15,line:'#bc8177',bg:'#ffffff',photo:'',opacity:85,words:'永和九年，岁在癸丑',font:'楷体',heading:'',head:true,guide:true,trace:4,repeat:2}
+const modes=['自由控笔','汉字临摹','空白练习','综合课页','线描练习'], types=['米字格','田字格','方格','横线格']
+const scenes=[
+ ['远山落日','从左向右排线，遇到轮廓提笔，山脊处保持间距。'],
+ ['锦鲤游波','鳞片逐排写弧，鱼尾顺势舒展，水波保持连贯。'],
+ ['海岸灯塔','先描塔身和栏杆，再沿岩石转折，最后补上水纹。']
+]
+// The drawing is built from separate pen paths in a 180 by 224 unit frame.
+function landscape(scene){
+ const paths=[]
+ const pen=d=>paths.push(d)
+ const circle=(x,y,r)=>pen('M'+(x-r)+' '+y+'a'+r+' '+r+' 0 1 0 '+2*r+' 0a'+r+' '+r+' 0 1 0 '+(-2*r)+' 0')
+ const row=(x,y,end)=>pen('M'+x+' '+y+'H'+end)
+ function wave(y,amp,period,x=0,end=180){
+  let d='M'+x+' '+y
+  while(x+period<=end){
+   d+='q'+period/4+' '+(-amp)+' '+period/2+' 0t'+period/2+' 0'
+   x+=period
+  }
+  pen(d)
+ }
+ function bird(x,y,r){pen('M'+x+' '+y+'q'+r/2+' '+(-r/2)+' '+r+' 1q'+r/2+' '+(-r*.7)+' '+r+' -1')}
+ if(scene===0){
+  circle(118,43,26)
+  for(let i=0;i<23;i++){
+   const y=6+3*i,x=118-Math.sqrt(Math.max(0,29**2-(y-43)**2))
+   row(0,y,Math.min(x-3,53+23*Math.sin(i*.4)+i))
+   row(Math.max(239-x,164-14*Math.sin(i*.45)),y,180)
+  }
+  for(let i=0;i<6;i++)bird(81+i*5,43-Math.sin(i*.7)*10,3)
+  for(let i=0;i<25;i++){
+   const y=72+i*3
+   const a=43+10*Math.sin(i*.16),b=138+9*Math.sin(i*.2)
+   pen('M0 '+(y+15)+'Q18 '+(y+13)+' '+a+' '+y+'Q'+(a+17)+' '+(y+12)+' 88 '+(y+11)+'C108 '+(y+10)+' '+(b-12)+' '+(y-3)+' '+b+' '+(y-3)+'Q162 '+(y-3)+' 180 '+(y+12))
+  }
+  for(let i=0;i<20;i++){
+   const y=163+i*3
+   row(0,y,86+18*Math.sin(i*1.4))
+   row(145+11*Math.cos(i*1.2),y,180)
+   row(113-i%5*2,y,123+i%4*3)
+  }
+ }else if(scene===1){
+  pen('M37 62C40 19 107 5 125 57C140 100 95 117 108 146C106 143 97 135 94 126C74 91 91 63 58 67Q40 72 37 62Z')
+  pen('M63 28Q87 40 76 70M68 26Q93 41 81 73')
+  circle(54,48,5);circle(54,48,2)
+  pen('M37 62Q15 59 16 41Q17 32 24 37Q28 42 21 43M40 66Q21 84 9 68')
+  pen('M80 72Q59 78 50 104Q84 100 89 84M95 23Q124 4 150 34Q139 52 124 55')
+  for(let i=0;i<5;i++){
+   pen('M'+(80+i*2)+' '+(74+i*2)+'Q'+(72+i*2)+' 91 '+(54+i*4)+' '+(101-i))
+   pen('M'+(101+i*5)+' '+(24+i*5)+'Q133 '+(19+i*6)+' '+(148-i*3)+' '+(34+i*3))
+  }
+  for(let i=0;i<10;i++){
+   const y=36+i*7,x=87+Math.round(8*Math.sin(i*.22)),n=[2,3,4,4,4,4,4,4,3,2][i]
+   pen('M'+x+' '+y+'q4 -7 8 0'.repeat(n))
+  }
+  pen('M94 126C79 115 58 114 30 137C58 131 56 161 108 146C150 135 135 105 166 80C140 82 121 105 109 125')
+  for(let i=0;i<6;i++){
+   pen('M'+(95+i*2)+' '+(128+i*3)+'Q74 '+(114+i*8)+' '+(35+i*6)+' '+(134+i*.8))
+   pen('M'+(109+i*.6)+' '+(127+i*3)+'Q'+(132+i*3)+' '+(92+i*3)+' '+(163-i*3)+' '+(82+i*4))
+  }
+  for(const dot of [[29,21,5],[12,12,3],[13,101,4],[159,58,5],[149,146,4],[161,135,2]])circle(...dot)
+  for(let i=0;i<15;i++)wave(162+i*4,9,36)
+ }else{
+  circle(134,45,25)
+  for(let i=0;i<9;i++)row(0,14+i*4,18+12*Math.sin(i*.55))
+  for(let i=0;i<5;i++)bird(82+i*6,34+8*Math.cos(i),3)
+  pen('M38 149L48 54H70L80 149M40 54H78V45H40ZM44 45V29H74V45M39 29L59 15L79 29ZM59 15V6')
+  for(let i=0;i<6;i++)pen('M'+(44+i*6)+' 30v15')
+  for(let i=0;i<9;i++)pen('M'+(43+i*4)+' 46v8')
+  for(let i=0;i<5;i++){
+   const y=61+i*15
+   row(48-i*1.6,y,70+i*1.6)
+   pen('M56 '+(y+4)+'h6v7h-6Z')
+  }
+  pen('M53 149V138Q59 130 65 138V149M5 150H102L127 171L158 185H0')
+  for(let i=0;i<7;i++)pen('M0 '+(155+i*4)+'l24 -3l20 5l27 -4l19 6l'+(16+4*i)+' -3')
+  for(let i=0;i<14;i++)wave(95+i*4,3,20,100)
+  for(let i=0;i<8;i++)wave(192+i*4,6,30)
+ }
+ return paths
+}
+function artPage(g,c,l,index,text){
+ const id=l.pages[index],w=l.w,h=l.h
+ const a=Math.min((w-20)/180,(h-(c.head?42:22))/224)
+ if(c.head)text(c.heading.trim()||scenes[id][0],w/2,14,5.8,'#293644','center',fonts.宋体,w-20,true)
+ g.save();g.translate((w-180*a)/2,(h-224*a)/2+(c.head?4:-3));g.scale(a,a)
+ g.lineWidth=.34/a;g.lineJoin='round';g.lineCap='round'
+ g.strokeStyle=c.line;g.globalAlpha=c.strength/100
+ for(const d of landscape(id))g.stroke(new Path2D(d))
+ g.restore()
+ if(c.guide)text(scenes[id][1],w/2,h-9,3.3,'#525b67','center',fonts.黑体,w-20)
+}
+
+const courseDefaults={scene:"0",strength:65,practice:"单格描摹",lesson:"0",first:"auto",second:"auto",book:false,examples:"",courseGap:0}
+const defaults={...courseDefaults,practice:"三行递进",version:3,gap:2,aid:"多点辅助",mode:3,type:1,marks:[0,1,2,3,4,5],size:'A4',orient:'纵向',cell:15,line:'#74788a',bg:'#ffffff',photo:'',opacity:85,words:'永和九年，岁在癸丑',font:'楷体',heading:'',head:true,guide:true,trace:4,repeat:2}
 let exporting=false
 let s={...defaults},photo=null,page=0,plan,scale=1,timer
 function message(t){
@@ -274,14 +482,19 @@ function buttons(id,names,change){
   b.innerHTML=name;b.onclick=()=>{change(i);refresh()};$(id).append(b)
  })
 }
+lessons.forEach((unit,i)=>$('lesson').add(new Option('第 '+(i+1)+' 练 · '+unit[0],String(i))))
+for(const id of ['first','second']){
+ $(id).add(new Option((id==='first'?'上栏':'下栏')+' · 随课','auto'))
+ drills.forEach(([name],i)=>$(id).add(new Option((i+1)+' · '+name,String(i))))
+}
 buttons('modes',modes,i=>s.mode=i)
 buttons('types',types.map((t,i)=>svg([icons.grid+' M3 3L21 21 M3 21L21 3',icons.grid,'M3 3H21V21H3Z','M2 4H22 M2 12H22 M2 20H22'][i])+t),i=>s.type=i)
 function filterMarks(){
  const k=$('category').selectedIndex
- const bounds=[0,12,24,34,44]
+ const bounds=[0,12,24,34,44,80]
  Array.from($('marks').children).forEach((b,i)=>{
   b.title=drills[i][2]
-  b.hidden=k===5?!s.marks.includes(i):k>0&&(i<bounds[k-1]||i>=bounds[k])
+  b.hidden=k===6?!s.marks.includes(i):k>0&&(i<bounds[k-1]||i>=bounds[k])
  })
 }
 $('category').onchange=filterMarks
@@ -293,6 +506,11 @@ $('all').onclick=()=>{s.marks=s.marks.length===drills.length?[0]:drills.map((_,i
 const fields=Object.keys(defaults).filter(k=>$(k)&&k!=='marks'&&k!=='photo')
 for(const k of fields)$(k).oninput=e=>{
  const el=e.target
+ if(k==='book'&&!el.checked)$('lesson').value=s.lesson
+ if(k==='lesson'){
+  s.first=s.second='auto';s.examples=''
+  $('first').value=$('second').value='auto';$('examples').value=''
+ }
  s[k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value
  refresh(false)
 }
@@ -311,11 +529,23 @@ function refresh(sync=true){
  $('gapOut').textContent=s.gap+' mm'
  $('count').textContent='已选 '+s.marks.length+' 项'
  $('all').textContent=s.marks.length===drills.length?'仅留横线':'全选'
- document.querySelector('.hint').textContent=(s.guide?'红点和箭头标示首笔起点与方向。':'')+
+ document.querySelector('#symbols .hint').textContent=(s.guide?'红点和箭头标示首笔起点与方向。':'')+
   (s.aid==='无辅助'?'示范和描摹格之后留空。':s.aid==='多点辅助'?'练习格沿笔迹密集布点。':'练习格仅保留较少的提示点。')
  $('length').textContent=s.words.length+' / 500'
  for(const id of ['symbols','repeatRow','guideRow'])$(id).hidden=s.mode!==0
- $('writing').hidden=s.mode!==1;$('traceRow').hidden=s.mode===2
+ const course=s.mode===3,steps=progressive(s),art=s.mode===4
+ $('art').hidden=!art;$('strengthOut').textContent=s.strength+'%'
+ $('head').parentElement.lastChild.textContent=art?'显示标题':'显示标题、姓名和日期栏'
+ $('course').hidden=!course;$('courseGapRow').hidden=!course&&!steps
+ $('gapRow').hidden=$('cellRow').hidden=course||steps||art
+ $('repeatRow').hidden=steps||s.mode!==0
+ $('types').hidden=$('gridLabel').hidden=steps||art
+ if(steps)document.querySelector('#symbols .hint').textContent='每组先描线，再带点描线，最后看点书写。选择无辅助时第三行留白。图形方向为练习建议。'
+ $('courseGapOut').textContent=s.courseGap+' mm'
+ $('assist').hidden=s.mode!==0&&!course;$('guideRow').hidden=s.mode!==0&&!course&&!art
+ $('custom').hidden=s.book;$('lesson').disabled=s.book
+ $('fontRow').hidden=s.mode!==1&&!course
+ $('writing').hidden=s.mode!==1;$('traceRow').hidden=s.mode>=2||steps
  $('opacityRow').hidden=!s.photo
  const maxTrace=Math.min(6,layoutColumns(s)-1)
  $('trace').max=maxTrace;$('trace').value=Math.min(s.trace,maxTrace)
@@ -328,6 +558,8 @@ function layoutColumns(c){
 }
 function layout(c){
  const [w,h]=c.orient==='纵向'?sizes[c.size]:[...sizes[c.size]].reverse()
+ if(c.mode===4)return {w,h,x:10,cols:1,pages:c.scene==='all'?[0,1,2]:[Number(c.scene)]}
+ if(c.mode===3||progressive(c))return courseLayout(c,w,h)
  const cols=layoutColumns(c),x=(w-cols*c.cell)/2
  const top=c.head?29:12,bottom=h-13
  const guide=c.mode===0&&c.guide?8:0
@@ -351,6 +583,182 @@ function layout(c){
  return {w,h,x,cols,pages}
 }
 const fonts={楷体:'Kaiti SC,STKaiti,KaiTi,serif',宋体:'Songti SC,SimSun,serif',黑体:'PingFang SC,Microsoft YaHei,sans-serif'}
+// Exercise cards share one path for the model, tracing and point cues.
+function exercise(g,id,x,y,size,style,aid,showArrow=false){
+ const {path,strokes}=geometry(id)
+ const isStroke=id>=drills.length
+ g.save()
+ g.translate(x,y);g.scale(size/24,size/24);g.translate(-12,-12)
+ g.lineCap='round';g.lineJoin='round'
+ if(style!=='points'){
+  g.strokeStyle=style==='model'?'#232d39':style==='guided'?'#9ea2ac':'#b4b6be'
+  g.lineWidth=isStroke?1.25:style==='model'?.66:.47
+  if(isStroke){
+   const name=forms[id][0]
+   for(const {pen} of strokes)for(let i=1;i<pen.length;i++){
+    const t=i/80
+    let weight=1.18
+    if(/悬针|斜撇|竖撇|横撇$|提$/.test(name))weight=1.4*(1-Math.pow(t,3))+.09
+    else if(/钩/.test(name))weight=1.3*Math.min(1,7*(1-t))+.08
+    else if(/左点|右点|反捺|撇点/.test(name))weight=.48+1.4*t
+    else if(name==='正捺')weight=.5+1.45*Math.min(t*1.25,(1-t)*5)
+    else if(/长横|短横/.test(name))weight=1+Math.pow(Math.abs(t-.5)*2,3)*.55
+    else if(/连横|连竖/.test(name)&&t>.3&&t<.7)weight=.52
+    g.lineWidth=weight;g.beginPath();g.moveTo(pen[i-1].x,pen[i-1].y);g.lineTo(pen[i].x,pen[i].y);g.stroke()
+   }
+  }else g.stroke(path)
+ }
+ if((style==='points'||style==='guided')&&aid!=='无辅助'){
+  g.fillStyle='#44485a';g.beginPath()
+  for(const stroke of strokes){
+   const pts=aid==='多点辅助'?stroke.keys:stroke.reduced
+   for(const p of pts){
+    const r=isStroke?.83:.53
+    g.moveTo(p.x+r,p.y);g.arc(p.x,p.y,r,0,Math.PI*2)
+   }
+  }
+  g.fill()
+ }
+ if(showArrow){
+  const {start,arrow,angle}=strokes[0]
+  g.fillStyle='#b04632';g.beginPath();g.arc(start.x,start.y,.92,0,7);g.fill()
+  g.translate(arrow.x,arrow.y);g.rotate(angle)
+  g.beginPath();g.moveTo(1.4,0);g.lineTo(-1.25,-1.08);g.lineTo(-1.25,1.08);g.fill()
+ }
+ g.restore()
+}
+function progressive(c){return c.mode===0&&c.practice==='三行递进'}
+function courseLayout(c,w,h){
+ const pages=[]
+ if(progressive(c)){
+  const per=w>h?2:4
+  for(let i=0;i<c.marks.length;i+=per)pages.push({id:0,part:w>h?1:0,selected:c.marks.slice(i,i+per)})
+  return {w,h,pages,cols:9,x:10}
+ }
+ const ids=c.book?lessons.map((_,i)=>i):[Number(c.lesson)]
+ for(const id of ids){
+  if(w>h)pages.push({id,part:1},{id,part:2})
+  else pages.push({id,part:0})
+ }
+ return {w,h,pages,cols:9,x:10}
+}
+function coursePage(g,c,l,index,text,line){
+ const {id,part,selected}=l.pages[index],lesson=lessons[id]
+ const {w,h}=l
+ const k=Math.min(w/210,h/(part?148:297))
+ const W=w/k,H=h/k
+ const edge=10,right=W-edge,divider=54,begin=60,span=right-begin
+ const ink='#263344',mute='#575e6b',accent='#9e493a'
+ const top=c.head?25:10,footer=H-10
+ const gap=c.courseGap/k
+ const panels=selected?selected.length:part?2:4
+ const usable=footer-top
+ const review=selected||part===1?0:Math.min(41,usable*.26)
+ const band=(usable-review)/(part?2:4)
+ const rowH=(band-5-2*gap)/3
+ const cell=Math.min(span/9,rowH)
+ const cols=Math.max(9,Math.floor(span/cell+.001))
+ const boxW=cell*cols,base=begin+(span-boxW)/2
+ const pair=[drillsStart+2*id,drillsStart+2*id+1]
+ if(!c.book){
+  if(c.first!=='auto')pair[0]=Number(c.first)
+  if(c.second!=='auto')pair[1]=Number(c.second)
+ }
+ const words=[lesson[4],lesson[8],...lesson[9]]
+ if(!c.book)Array.from(c.examples.replace(/\s/g,'')).slice(0,6).forEach((ch,i)=>words[i]=ch)
+ g.save();g.scale(k,k)
+ function rule(x,y,u,v,width=.25,dash=[]){
+  g.save();g.beginPath();g.lineWidth=width;g.strokeStyle=c.line
+  g.setLineDash(dash);line(x,y,u,v);g.stroke();g.restore()
+ }
+ function box(x,y,a,guide){
+  g.save();g.strokeStyle=c.line;g.lineWidth=.21
+  if(c.type!==3)g.strokeRect(x,y,a,a)
+  else{rule(x,y,x+a,y);rule(x,y+a,x+a,y+a)}
+  if(guide&&c.type<2){
+   g.globalAlpha=.65
+   const d=[.55,.65]
+   rule(x+a/2,y,x+a/2,y+a,.15,d);rule(x,y+a/2,x+a,y+a/2,.15,d)
+   if(!c.type){rule(x,y,x+a,y+a,.14,d);rule(x,y+a,x+a,y,.14,d)}
+  }
+  g.restore()
+ }
+ function glyph(ch,x,y,a,dark){
+  text(ch,x,y,a*.78,dark?ink:'#aa9692','center',fonts[c.font],a*.91)
+ }
+ if(c.head){
+  text('习 字 笺',edge,15,4.5,accent,'left',fonts.宋体,27,true)
+  const title=c.heading.trim()||(selected?'硬笔控笔练习':'第 '+(id+1)+' 练   '+lesson[0])
+  text(title,W/2-5,15,5.7,ink,'center',fonts.宋体,W-127,true)
+  text('姓名',right-49,16,3,mute);rule(right-41,18,right-27,18)
+  text('日期',right-23,16,3,mute);rule(right-15,18,right,18)
+ }
+ rule(edge,top,right,top,.47)
+ rule(divider,top,divider,top+panels*band,.34)
+ for(let p=0;p<panels;p++){
+  const n=p+(part===2?2:0)
+  const m=selected?selected[p]:n<2?pair[n]:drills.length+id*2+n-2
+  const [name,,hint]=forms[m]
+  const y=top+p*band,mid=(edge+divider-3)/2
+  g.fillStyle='rgba(125,116,125,.055)'
+  g.fillRect(edge,y+2,divider-edge-3,band-4)
+  text(name,mid,y+band*.16,4.15,ink,'center',fonts.宋体,36,true)
+  const tile=Math.min(18,band*.38),cy=y+band*.48
+  g.strokeStyle=c.line;g.lineWidth=.2;g.strokeRect(mid-tile/2,cy-tile/2,tile,tile)
+  exercise(g,m,mid,cy,tile*.84,'model',c.aid,c.guide)
+  if(c.guide){
+   let lines=[hint]
+   if(hint.length>13){
+    const i=hint.indexOf('，')
+    const cut=i>=5&&i<=13?i+1:Math.ceil(hint.length/2)
+    lines=[hint.slice(0,cut),hint.slice(cut)]
+   }
+   lines.forEach((t,i)=>text(t,mid,y+band*.82+(i-(lines.length-1)/2)*4,2.85,mute,'center',fonts.黑体,37))
+  }
+  for(let j=0;j<3;j++){
+   const v=y+2.5+j*(rowH+gap)
+   const center=n<2||selected?v+rowH/2:y+band/2+(j-1)*(cell+gap)
+   if(n<2||selected){
+    const count=Math.max(3,Math.round(span/(((band-5)/3)*1.46)))
+    if(j===0||gap>0)rule(begin,v,right,v,.23,[.6,.65])
+    rule(begin,v+rowH,right,v+rowH,.23,[.6,.65])
+    for(let i=0;i<count;i++)
+     exercise(g,m,begin+(i+.5)*span/count,center,Math.min(rowH*.92,span/count*.88),['trace','guided','points'][j],c.aid)
+   }else{
+    for(let i=0;i<cols;i++){
+     const xx=base+i*cell,u=xx+cell/2
+     box(xx,center-cell/2,cell,i<Math.ceil(cols/2))
+     if(j===2){
+      if(i<cols-1)glyph(words[n-2],u,center,cell,i===0)
+     }else{
+      const half=Math.ceil(cols/2),last=i<half?half-1:cols-1
+      const style=i===0?'model':i===cols-1?'blank':i===half-1||i===cols-2?'points':i===last-1||i===cols-3?'guided':'trace'
+      if(style!=='blank')exercise(g,m,u,center,cell*.78,style,c.aid)
+     }
+    }
+   }
+  }
+ }
+ const end=top+panels*band
+ rule(edge,end,right,end,.44)
+ if(review){
+  const a=Math.min((review-6-Math.min(gap,4))/2,(right-51)/10)
+  const left=right-10*a-3
+  text('总结与提升',(edge+left)/2,end+review*.3,3.9,ink,'center',fonts.宋体,left-edge-3,true)
+  const tips=lesson[10].split('，')
+  tips.forEach((tip,i)=>text(tip,(edge+left)/2,end+review*.57+i*4.4,3,mute,'center',fonts.黑体,left-edge-3))
+  for(let i=0;i<4;i++)for(let j=0;j<5;j++){
+   const xx=left+(i%2)*(5*a+3)+j*a
+   const yy=end+3+Math.floor(i/2)*(a+Math.min(gap,4))
+   box(xx,yy,a,j<3)
+   if(j<3)glyph(words[i+2],xx+a/2,yy+a/2,a,j===0)
+  }
+ }
+ text(part===2?'笔画与例字':'控笔练习  ·  '+(c.aid==='无辅助'?'描线后独立书写':'描线 → 带点描线 → 看点书写'),edge,H-6,2.65,mute)
+ text((index+1)+' / '+l.pages.length,right,H-6,2.9,mute,'right')
+ g.restore()
+}
+
 function draw(canvas,c,l,index,density,img){
  const {w,h,x,cols,pages}=l,a=c.cell,r=w-x
  canvas.width=Math.round(w*density);canvas.height=Math.round(h*density)
@@ -366,6 +774,8 @@ function draw(canvas,c,l,index,density,img){
   g.font=(bold?'bold ':'')+size+'px '+font;g.textAlign=align;g.textBaseline='middle';g.fillStyle=color;g.fillText(t,u,v,width)
  }
  function line(u,v,U,V){g.moveTo(u,v);g.lineTo(U,V)}
+ if(c.mode===4)return artPage(g,c,l,index,text)
+ if(c.mode===3||progressive(c))return coursePage(g,c,l,index,text,line)
  if(c.head){
   const title=c.heading.trim()||['硬笔控笔练习','硬笔汉字临摹','硬笔书法练习'][c.mode]
   const tw=Math.min(r-x-65,title.length*6.8)
@@ -445,7 +855,18 @@ function resize(){
  $('zoom').textContent=Math.round(scale*100)+'%'
  $('minus').disabled=scale<=.5;$('plus').disabled=scale>=2
 }
+function updateCourse(){
+ const {id}=plan.pages[page],unit=lessons[id]
+ if(s.book)$('lesson').value=String(id)
+ $('examples').placeholder=unit[4]+unit[8]+unit[9]
+ const pair=[s.first,s.second].map((v,i)=>s.book||v==='auto'?drillsStart+id*2+i:Number(v))
+ $('summary').innerHTML=pair.map(i=>'<div>'+svg(drills[i][1])+'<div><b>'+drills[i][0]+'</b><small>'+drills[i][2]+'</small></div></div>').join('')
+ $('courseNote').textContent='第 '+(id+1)+' 练 · '+unit[1]+'、'+unit[5]+'。'+
+  (s.aid==='无辅助'?'前两行描线，第三行独立书写。':'先描线，再对照定位点描线，最后看点书写。')+
+  '格子随纸张自动缩放。'+(s.orient==='横向'?'横版每组分两页。':'')
+}
 function preview(){
+ if(s.mode===3)updateCourse()
  const {w,h,pages}=plan
  $('info').textContent=' · '+s.size+'  '+w+' × '+h+' mm'
  $('page').textContent=(page+1)+' / '+pages.length
@@ -508,7 +929,7 @@ $('pdf').onclick=async()=>{
  finally{exporting=false;btn.innerHTML=old;btn.disabled=s.mode===1&&!s.words.trim()}
 }
 function valid(v){
- if(!v||v.version!==2)return false
+ if(!v||v.version!==3)return false
  for(const [k,value] of Object.entries(defaults)){
   if(typeof v[k]!==typeof value)return false
   if(!fields.includes(k))continue
@@ -536,6 +957,7 @@ $('file').onchange=async e=>{
   if(file.size>16*1024*1024)throw Error()
   const data=JSON.parse(await file.text())
   if(data?.version===1)Object.assign(data,{version:2,gap:2,aid:"无辅助"})
+  if(data?.version===2)Object.assign(data,courseDefaults,{version:3})
   if(!valid(data))throw Error()
   const img=await decode(data.photo)
   s=Object.fromEntries(Object.keys(defaults).map(k=>[k,data[k]]))
